@@ -1,153 +1,180 @@
-import { getServerById } from './mockData';
+import { getRunnerById, getServerById } from './mockData';
 import type {
   DemoAction,
   DemoServer,
   DemoState,
-  PotKey,
-  PrefixState,
+  EnvironmentNotice,
+  Preparation,
   PrepareStep,
   RunnerId,
   ServerId,
+  Standing,
+  ToolId,
 } from './types';
 
-export const PREPARE_STEPS: PrepareStep[] = [
-  { step: 'Preparando entorno...', percent: 8, durationMs: 220 },
-  { step: 'Creando entorno aislado...', percent: 16, durationMs: 480 },
-  { step: 'Inicializando entorno...', percent: 28, durationMs: 820 },
-  { step: 'Resolviendo runner...', percent: 34, durationMs: 180 },
-  { step: 'Preparando runner...', percent: 48, durationMs: 520 },
-  { step: 'Instalando DXVK...', percent: 61, durationMs: 380 },
-  { step: 'Preparando Wine Gecko...', percent: 69, durationMs: 680 },
-  { step: 'Preparando gráficos...', percent: 73, durationMs: 200 },
-  { step: 'Instalando vcredist_2019...', percent: 84, durationMs: 740 },
-  { step: 'Instalando d3dx9...', percent: 90, durationMs: 340 },
-  { step: 'Instalando corefonts...', percent: 97, durationMs: 780 },
-  { step: 'Configurando audio...', percent: 99, durationMs: 180 },
-  { step: '¡Listo!', percent: 100, durationMs: 240 },
-];
-
-export function progressFromStep(step: PrepareStep): NonNullable<DemoState['progress']> {
-  return { step: step.step, percent: step.percent, durationMs: step.durationMs };
-}
-
-export const LOG_PREPARE_INTRO = '[demo] Simulación — no descarga Proton ni escribe un WINEPREFIX.';
-
+export const LOG_PREPARE = '[demo] Simulación. No descarga el runner ni crea un WINEPREFIX.';
 export const LOG_PLAY =
-  '[demo] Jugar no está disponible en el sitio. RO-Launcher es una app de escritorio Linux.';
+  '[demo] El sitio no abre el juego. RO-Launcher es una app de escritorio para Linux.';
+export const LOG_TOOL: Record<ToolId, string> = {
+  autopot: '[demo] AutoPot simulado. No lee memoria ni envía teclas.',
+  spammer: '[demo] Spammer simulado. No envía teclas ni clics.',
+  autobuff: '[demo] AutoBuff simulado. No lee estados ni envía teclas.',
+};
 
-export const LOG_AUTOPOT = '[demo] AutoPot simulado. No lee memoria ni envía teclas.';
-export const LOG_SPAMMER = '[demo] Spammer simulado. No inyecta input (evdev/uinput).';
-export const LOG_AUTOBUFF = '[demo] AutoBuff simulado. No lee estados ni envía teclas.';
-export const LOG_RESET = '[demo] Rearmar simulado — no borra un WINEPREFIX.';
+const MAX_LOG_LINES = 200;
 
 export const initialDemoState: DemoState = {
   selectedServerId: 'honeyro',
-  selectedRunnerId: 'nndsk-ro-proton-0.1.0-dev.2',
-  runnerOverride: {},
-  prefixByKey: {},
-  progress: null,
-  prepareStepIndex: -1,
-  gameLogs: [],
-  toolLogs: [],
-  logChannel: 'game',
+  page: 'main',
+  draftRunnerId: 'nndsk-ro-proton-0.1.0-dev.3',
+  runnerByServer: {},
+  readyPrefixes: [],
+  preparation: null,
+  playingServerId: null,
+  dgvoodooServers: [],
+  openMenu: null,
+  open: [],
+  logs: [],
   toolView: 'combat',
-  spammerKeys: ['F1'],
-  playNotice: null,
-  autopotEnabled: false,
-  autopotProactive: false,
-  autopotHpKey: 'F8',
-  autopotSpKey: 'F9',
-  autopotHpPercent: 80,
-  autopotSpPercent: 50,
-  autopotDelayMs: 100,
-  spammerEnabled: false,
-  spammerDelayMs: 16,
-  autobuffEnabled: false,
+  activeTools: [],
+  autopot: {
+    proactive: false,
+    hpKey: 'F8',
+    spKey: 'F9',
+    hpPercent: 80,
+    spPercent: 50,
+    delayMs: 100,
+  },
+  spammer: { keys: ['F1'], delayMs: 16, shift: false, gear: false },
   autobuffRules: [
-    { id: 'rule-conc', label: 'Concentration Potion', key: 'F1', enabled: true },
-    { id: 'rule-awak', label: 'Awakening Potion', key: 'F2', enabled: true },
+    { label: 'Concentration Potion', statusId: 37, key: 'F1', enabled: true },
+    { label: 'Awakening Potion', statusId: 38, key: 'F2', enabled: true },
   ],
 };
 
-export function effectiveRunnerId(state: DemoState, server: DemoServer): RunnerId {
-  return state.runnerOverride[server.id] ?? server.runnerId;
+/** The steps the launcher reports while it builds an environment. */
+export function prepareSteps({ runnerId, download }: Preparation): PrepareStep[] {
+  const { downloadMb } = getRunnerById(runnerId);
+  const downloading = (ratio: number) =>
+    `Descargando ${runnerId} · ${Math.round(downloadMb * ratio)} / ${downloadMb} MB`;
+  return [
+    ...(download
+      ? [
+          { step: downloading(0.3), percent: 12, durationMs: 520 },
+          { step: downloading(0.8), percent: 30, durationMs: 620 },
+          { step: `Verificando e instalando ${runnerId}...`, percent: 38, durationMs: 520 },
+        ]
+      : []),
+    { step: 'Creando entorno aislado...', percent: 40, durationMs: 300 },
+    { step: 'Inicializando entorno...', percent: 45, durationMs: 620 },
+    { step: 'Preparando Wine Gecko...', percent: 50, durationMs: 480 },
+    { step: 'Preparando gráficos...', percent: 55, durationMs: 300 },
+    { step: 'Instalando vcredist_2019...', percent: 65, durationMs: 640 },
+    { step: 'Instalando d3dx9...', percent: 75, durationMs: 380 },
+    { step: 'Instalando corefonts...', percent: 88, durationMs: 620 },
+    { step: 'Configurando audio...', percent: 96, durationMs: 240 },
+    { step: '¡Listo!', percent: 100, durationMs: 260 },
+  ];
 }
 
-export function prefixKey(serverId: ServerId, runnerId: RunnerId): string {
+export function runnerIdOf(state: DemoState, server: DemoServer): RunnerId {
+  return state.runnerByServer[server.id] ?? server.runnerId;
+}
+
+function prefixKey(serverId: ServerId, runnerId: RunnerId): string {
   return `${serverId}::${runnerId}`;
 }
 
-export function getPrefixState(state: DemoState, server: DemoServer): PrefixState {
-  const key = prefixKey(server.id, effectiveRunnerId(state, server));
-  return state.prefixByKey[key] ?? 'pending';
+export function standingOf(state: DemoState, server: DemoServer): Standing {
+  if (state.playingServerId === server.id) return 'playing';
+  return state.readyPrefixes.includes(prefixKey(server.id, runnerIdOf(state, server)))
+    ? 'ready'
+    : 'unprepared';
 }
 
-export function toolsReady(state: DemoState, server?: DemoServer): boolean {
-  const s = server ?? getServerById(state.selectedServerId);
-  return getPrefixState(state, s) === 'ready';
+export function isPreparing(state: DemoState, server: DemoServer): boolean {
+  return state.preparation?.serverId === server.id;
 }
 
-export function gepardMismatchMessage(state: DemoState, server: DemoServer): string | null {
-  const gepard = server.gepard;
-  if (!gepard.validated || !gepard.recommendedRunnerId || !gepard.fileVersion) {
-    return null;
+/** What the environment check would warn about with the chosen runner. */
+export function environmentNotices(state: DemoState, server: DemoServer): EnvironmentNotice[] {
+  const { recommendation } = server;
+  if (!recommendation || recommendation.runnerId === runnerIdOf(state, server)) return [];
+  return [
+    {
+      title: 'Compatibilidad de Gepard',
+      message: recommendation.message,
+      advice: recommendation.advice,
+    },
+  ];
+}
+
+/** Why the tools cannot be turned on right now, or null if they can. */
+export function toolsUnavailable(state: DemoState): string | null {
+  if (state.playingServerId === null) return 'Se activa al abrir el juego';
+  if (state.playingServerId !== state.selectedServerId) return 'Hay otro servidor en juego';
+  return null;
+}
+
+export function isToolActive(state: DemoState, tool: ToolId): boolean {
+  return toolsUnavailable(state) === null && state.activeTools.includes(tool);
+}
+
+export function hasWhatItNeeds(state: DemoState, tool: ToolId): boolean {
+  if (tool === 'spammer') return state.spammer.keys.length > 0;
+  if (tool === 'autobuff') return state.autobuffRules.some(rule => rule.enabled);
+  return true;
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+function toggled<T>(list: T[], item: T): T[] {
+  return list.includes(item) ? list.filter(entry => entry !== item) : [...list, item];
+}
+
+function withLog(state: DemoState, ...lines: string[]): DemoState {
+  return { ...state, logs: [...state.logs, ...lines].slice(-MAX_LOG_LINES) };
+}
+
+/** Turns off whatever was left without a key or a buff to work with. */
+function withUsableTools(state: DemoState): DemoState {
+  return { ...state, activeTools: state.activeTools.filter(tool => hasWhatItNeeds(state, tool)) };
+}
+
+function startPreparation(state: DemoState, instant: boolean, rebuild: boolean): DemoState {
+  const server = getServerById(state.selectedServerId);
+  const standing = standingOf(state, server);
+  if (state.preparation || standing !== (rebuild ? 'ready' : 'unprepared')) return state;
+
+  const runnerId = runnerIdOf(state, server);
+  const key = prefixKey(server.id, runnerId);
+  const preparation: Preparation = {
+    serverId: server.id,
+    runnerId,
+    download: !state.readyPrefixes.some(ready => ready.endsWith(`::${runnerId}`)),
+    stepIndex: 0,
+  };
+  const intro = withLog(
+    { ...state, openMenu: null },
+    LOG_PREPARE,
+    ...(rebuild ? [`[demo] Rearmando el entorno de ${server.name}...`] : [])
+  );
+  if (instant) {
+    return withLog(
+      { ...intro, readyPrefixes: [...state.readyPrefixes.filter(ready => ready !== key), key] },
+      `[demo] Entorno de ${server.name} listo`
+    );
   }
-  const effective = effectiveRunnerId(state, server);
-  if (effective === gepard.recommendedRunnerId) {
-    return null;
-  }
-  return `Gepard 3.0 build ${gepard.fileVersion} recomienda el perfil validado ${gepard.profileLabel ?? ''}`.trim();
-}
-
-export function runnerDotOk(state: DemoState, server: DemoServer): boolean {
-  const gepard = server.gepard;
-  if (!gepard.validated || !gepard.recommendedRunnerId) {
-    return true;
-  }
-  return effectiveRunnerId(state, server) === gepard.recommendedRunnerId;
-}
-
-export function launchButtonLabel(state: DemoState, server: DemoServer): string {
-  const prefix = getPrefixState(state, server);
-  if (prefix === 'preparing') return 'Configurando...';
-  if (prefix === 'ready') return 'Jugar';
-  return 'Preparar entorno';
-}
-
-export function launchButtonDisabled(state: DemoState, server: DemoServer): boolean {
-  return getPrefixState(state, server) === 'preparing';
-}
-
-export type LaunchButtonVariant = 'primary' | 'secondary';
-
-export function launchButtonVariant(state: DemoState, server: DemoServer): LaunchButtonVariant {
-  const prefix = getPrefixState(state, server);
-  if (prefix === 'ready') return 'primary';
-  return 'secondary';
-}
-
-export function hasEnabledAutobuffRule(state: DemoState): boolean {
-  return state.autobuffRules.some(rule => rule.enabled);
-}
-
-export function clampSpammerDelay(delayMs: number): number {
-  return Math.min(50, Math.max(16, delayMs));
-}
-
-export function clampAutopotDelay(delayMs: number): number {
-  return Math.min(200, Math.max(10, delayMs));
-}
-
-export function formatSpammerKeysLabel(keys: string[]): string {
-  return keys.join(', ') || '—';
-}
-
-function appendGameLog(state: DemoState, line: string): DemoState {
-  return { ...state, gameLogs: [...state.gameLogs, line] };
-}
-
-function appendToolLog(state: DemoState, line: string): DemoState {
-  return { ...state, toolLogs: [...state.toolLogs, line] };
+  return withLog(
+    {
+      ...intro,
+      readyPrefixes: state.readyPrefixes.filter(ready => ready !== key),
+      preparation,
+    },
+    `[demo] ${prepareSteps(preparation)[0].step}`
+  );
 }
 
 export function demoReducer(state: DemoState, action: DemoAction): DemoState {
@@ -156,220 +183,135 @@ export function demoReducer(state: DemoState, action: DemoAction): DemoState {
       return {
         ...state,
         selectedServerId: action.serverId,
-        playNotice: null,
+        page: 'main',
+        openMenu: null,
+        open: state.open.filter(id => id !== 'environment' && id !== 'client'),
       };
-    case 'setRunner': {
-      const serverId = state.selectedServerId;
+    case 'editServer':
       return {
         ...state,
-        selectedRunnerId: action.runnerId,
-        runnerOverride: { ...state.runnerOverride, [serverId]: action.runnerId },
-        playNotice: null,
+        page: 'server',
+        openMenu: null,
+        draftRunnerId: runnerIdOf(state, getServerById(state.selectedServerId)),
       };
-    }
-    case 'prepareStart': {
-      const server = getServerById(state.selectedServerId);
-      const key = prefixKey(server.id, effectiveRunnerId(state, server));
-      const current = state.prefixByKey[key] ?? 'pending';
-      if (current === 'ready' || current === 'preparing') {
-        return state;
-      }
-      return appendGameLog(
-        appendGameLog(
-          {
-            ...state,
-            prefixByKey: { ...state.prefixByKey, [key]: 'preparing' },
-            progress: progressFromStep(PREPARE_STEPS[0]),
-            prepareStepIndex: 0,
-            playNotice: null,
-          },
-          LOG_PREPARE_INTRO
-        ),
-        `[demo] ${PREPARE_STEPS[0].step}`
-      );
-    }
+    case 'setDraftRunner':
+      return { ...state, draftRunnerId: action.runnerId };
+    case 'closeServerForm':
+      return {
+        ...state,
+        page: 'main',
+        runnerByServer: action.save
+          ? { ...state.runnerByServer, [state.selectedServerId]: state.draftRunnerId }
+          : state.runnerByServer,
+      };
+    case 'prepare':
+      return startPreparation(state, action.instant, false);
+    case 'rebuild':
+      return startPreparation(state, action.instant, true);
     case 'prepareTick': {
-      const nextIndex = state.prepareStepIndex + 1;
-      if (nextIndex >= PREPARE_STEPS.length) {
-        return state;
+      const { preparation } = state;
+      if (!preparation) return state;
+      const steps = prepareSteps(preparation);
+      const stepIndex = preparation.stepIndex + 1;
+      if (stepIndex < steps.length) {
+        return withLog(
+          { ...state, preparation: { ...preparation, stepIndex } },
+          `[demo] ${steps[stepIndex].step}`
+        );
       }
-      const step = PREPARE_STEPS[nextIndex];
-      return appendGameLog(
+      return withLog(
         {
           ...state,
-          prepareStepIndex: nextIndex,
-          progress: progressFromStep(step),
+          preparation: null,
+          readyPrefixes: [
+            ...state.readyPrefixes,
+            prefixKey(preparation.serverId, preparation.runnerId),
+          ],
         },
-        `[demo] ${step.step}`
-      );
-    }
-    case 'prepareDone': {
-      const server = getServerById(state.selectedServerId);
-      const key = prefixKey(server.id, effectiveRunnerId(state, server));
-      return {
-        ...state,
-        prefixByKey: { ...state.prefixByKey, [key]: 'ready' },
-        progress: null,
-        prepareStepIndex: -1,
-      };
-    }
-    case 'prepareInstant': {
-      const server = getServerById(state.selectedServerId);
-      const key = prefixKey(server.id, effectiveRunnerId(state, server));
-      const current = state.prefixByKey[key] ?? 'pending';
-      if (current === 'ready' || current === 'preparing') {
-        return state;
-      }
-      return appendGameLog(
-        appendGameLog(
-          {
-            ...state,
-            prefixByKey: { ...state.prefixByKey, [key]: 'ready' },
-            progress: null,
-            prepareStepIndex: -1,
-            playNotice: null,
-          },
-          LOG_PREPARE_INTRO
-        ),
-        '[demo] ¡Listo!'
+        `[demo] Entorno de ${getServerById(preparation.serverId).name} listo`
       );
     }
     case 'play': {
       const server = getServerById(state.selectedServerId);
-      if (getPrefixState(state, server) !== 'ready') {
-        return state;
-      }
-      return appendGameLog(
-        {
-          ...state,
-          playNotice: 'Solo demo — el sitio no lanza el cliente.',
-        },
-        LOG_PLAY
+      if (state.playingServerId || standingOf(state, server) !== 'ready') return state;
+      return withLog({ ...state, playingServerId: server.id, activeTools: [] }, LOG_PLAY);
+    }
+    case 'stop': {
+      if (!state.playingServerId) return state;
+      const { name } = getServerById(state.playingServerId);
+      return withLog(
+        { ...state, playingServerId: null, activeTools: [] },
+        `[demo] ${name} cerrado`
       );
     }
+    case 'openProgram':
+      return withLog(state, `[demo] El sitio no abre ${action.name}.`);
+    case 'toggleDgvoodoo': {
+      const installed = state.dgvoodooServers.includes(state.selectedServerId);
+      return withLog(
+        {
+          ...state,
+          openMenu: null,
+          dgvoodooServers: toggled(state.dgvoodooServers, state.selectedServerId),
+        },
+        `[demo] dgVoodoo ${installed ? 'quitado' : 'instalado'}. No cambia archivos reales.`
+      );
+    }
+    case 'setMenu':
+      return { ...state, openMenu: action.menu };
+    case 'toggleDisclosure':
+      return { ...state, open: toggled(state.open, action.id) };
+    case 'clearLogs':
+      return { ...state, logs: [] };
     case 'setToolView':
       return { ...state, toolView: action.view };
-    case 'toggleSpammerKey': {
-      if (!toolsReady(state)) {
-        return state;
-      }
-      const keys = state.spammerKeys.includes(action.key)
-        ? state.spammerKeys.filter(k => k !== action.key)
-        : [...state.spammerKeys, action.key];
-      if (keys.length === 0) {
-        return state;
-      }
-      return { ...state, spammerKeys: keys };
+    case 'toggleTool': {
+      const { tool } = action;
+      if (toolsUnavailable(state) || !hasWhatItNeeds(state, tool)) return state;
+      const next = { ...state, activeTools: toggled(state.activeTools, tool) };
+      return next.activeTools.includes(tool) ? withLog(next, LOG_TOOL[tool]) : next;
     }
-    case 'clearLogs':
-      if (state.logChannel === 'game') {
-        return { ...state, gameLogs: [] };
-      }
-      return { ...state, toolLogs: [] };
-    case 'setLogChannel':
-      return { ...state, logChannel: action.channel };
-    case 'toggleAutopot': {
-      if (!toolsReady(state)) {
-        return state;
-      }
-      const next = !state.autopotEnabled;
-      if (!next) {
-        return { ...state, autopotEnabled: false };
-      }
-      return appendToolLog({ ...state, autopotEnabled: true }, LOG_AUTOPOT);
-    }
-    case 'toggleAutopotProactive':
-      if (!toolsReady(state)) {
-        return state;
-      }
-      return { ...state, autopotProactive: !state.autopotProactive };
-    case 'setAutopotField': {
-      if (!toolsReady(state)) {
-        return state;
-      }
-      const { field, value } = action;
-      if (field === 'hpKey' || field === 'spKey') {
-        return { ...state, [field]: value as PotKey };
-      }
-      if (field === 'hpPercent' || field === 'spPercent') {
-        const n = Math.min(99, Math.max(1, Number(value) || 1));
-        return { ...state, [field]: n };
-      }
-      if (field === 'delayMs') {
-        return { ...state, autopotDelayMs: clampAutopotDelay(Number(value)) };
-      }
-      return state;
-    }
-    case 'toggleSpammer': {
-      if (!toolsReady(state) || state.spammerKeys.length === 0) {
-        return state;
-      }
-      const next = !state.spammerEnabled;
-      if (!next) {
-        return { ...state, spammerEnabled: false };
-      }
-      return appendToolLog({ ...state, spammerEnabled: true }, LOG_SPAMMER);
-    }
-    case 'setSpammerDelay':
-      if (!toolsReady(state)) {
-        return state;
-      }
-      return { ...state, spammerDelayMs: clampSpammerDelay(action.delayMs) };
-    case 'toggleAutobuff': {
-      if (!toolsReady(state) || !hasEnabledAutobuffRule(state)) {
-        return state;
-      }
-      const next = !state.autobuffEnabled;
-      if (!next) {
-        return { ...state, autobuffEnabled: false };
-      }
-      return appendToolLog({ ...state, autobuffEnabled: true }, LOG_AUTOBUFF);
-    }
-    case 'toggleAutobuffRule': {
-      if (!toolsReady(state)) {
-        return state;
-      }
-      const autobuffRules = state.autobuffRules.map(rule =>
-        rule.id === action.ruleId ? { ...rule, enabled: !rule.enabled } : rule
-      );
-      const hasEnabled = autobuffRules.some(rule => rule.enabled);
+    case 'setAutopot': {
+      const autopot = { ...state.autopot, ...action.patch };
       return {
         ...state,
-        autobuffRules,
-        autobuffEnabled: hasEnabled ? state.autobuffEnabled : false,
+        autopot: {
+          ...autopot,
+          hpPercent: clamp(Math.round(autopot.hpPercent) || 1, 1, 99),
+          spPercent: clamp(Math.round(autopot.spPercent) || 1, 1, 99),
+          delayMs: clamp(autopot.delayMs, 10, 200),
+        },
       };
     }
-    case 'setAutobuffRuleKey':
-      if (!toolsReady(state)) {
-        return state;
-      }
+    case 'setSpammer': {
+      const spammer = { ...state.spammer, ...action.patch };
+      return { ...state, spammer: { ...spammer, delayMs: clamp(spammer.delayMs, 16, 50) } };
+    }
+    case 'toggleSpammerKey': {
+      const keys = toggled(state.spammer.keys, action.key);
+      return withUsableTools({
+        ...state,
+        spammer: { ...state.spammer, keys, shift: state.spammer.shift && keys.length > 0 },
+      });
+    }
+    case 'addBuff':
+      if (state.autobuffRules.some(rule => rule.statusId === action.preset.statusId)) return state;
       return {
+        ...state,
+        autobuffRules: [...state.autobuffRules, { ...action.preset, enabled: true }],
+      };
+    case 'removeBuff':
+      return withUsableTools({
+        ...state,
+        autobuffRules: state.autobuffRules.filter(rule => rule.statusId !== action.statusId),
+      });
+    case 'setBuff':
+      return withUsableTools({
         ...state,
         autobuffRules: state.autobuffRules.map(rule =>
-          rule.id === action.ruleId ? { ...rule, key: action.key } : rule
+          rule.statusId === action.statusId ? { ...rule, ...action.patch } : rule
         ),
-      };
-    case 'resetPrefix': {
-      const server = getServerById(state.selectedServerId);
-      const key = prefixKey(server.id, effectiveRunnerId(state, server));
-      if (getPrefixState(state, server) !== 'ready') {
-        return state;
-      }
-      const { [key]: _removed, ...restPrefix } = state.prefixByKey;
-      return appendGameLog(
-        {
-          ...state,
-          prefixByKey: restPrefix,
-          progress: null,
-          prepareStepIndex: -1,
-          playNotice: null,
-          autopotEnabled: false,
-          spammerEnabled: false,
-          autobuffEnabled: false,
-        },
-        LOG_RESET
-      );
-    }
+      });
     default:
       return state;
   }

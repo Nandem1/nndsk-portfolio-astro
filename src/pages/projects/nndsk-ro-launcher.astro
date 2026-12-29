@@ -32,7 +32,7 @@ const description =
   'Guía para jugar Ragnarok Online en Linux con RO-Launcher, un AppImage gratis. Usa nndsk-ro-proton o Wine 7.16 con DXVK y dgVoodoo, y AutoPot sin ptrace_scope=0.';
 
 const datePublished = '2026-09-17';
-const dateModified = '2026-10-11';
+const dateModified = '2026-12-29';
 const updatedLabel = new Intl.DateTimeFormat('es-CL', {
   month: 'long',
   year: 'numeric',
@@ -51,7 +51,7 @@ const ogImageHref = new URL(og.src, Astro.site).href;
 const screenshot = await getImage({
   src: project.data.thumbnail,
   width: 1200,
-  height: 750,
+  height: 806,
   format: 'jpg',
 });
 const screenshotHref = new URL(screenshot.src, Astro.site).href;
@@ -102,9 +102,8 @@ const { '@context': _context, ...appNode } = softwareApplicationJsonLd(project, 
     'Ragnarok Online Linux launcher',
     'RO-Launcher',
     'nndsk-ro-proton',
-    'Tauri v2',
-    'React',
     'Rust',
+    'GPUI',
     'Wine',
     'Proton',
     'UMU',
@@ -153,11 +152,11 @@ const requirements = [
 const tips = [
   {
     heading: 'Usa nndsk-ro-proton',
-    body: 'nndsk-ro-proton es mi fork de Proton-CachyOS 11. Trae tres parches de Wine, en crypt32, ncrypt y ntdll, que implementan funciones que Gepard necesita. No modifica el cliente ni Gepard. Es el runner por defecto y lo probé en HoneyRO, Klaipeda RO y otros servidores. No hace falta probar otro.',
+    body: 'nndsk-ro-proton es mi fork de Proton-CachyOS 11. Trae cuatro parches de Wine, en crypt32, ncrypt y ntdll, que implementan funciones que Gepard necesita. No modifica el cliente ni Gepard. Es el runner por defecto y lo probé en HoneyRO, Klaipeda RO y otros servidores. No hace falta probar otro.',
   },
   {
     heading: 'Si Gepard da error, cambia a Wine 7.16',
-    body: 'Wine 7.16 Staging/TkG es el fallback para ese caso. SakuraRO, por ejemplo, lo necesita. El cambio es por servidor, así que los demás siguen con nndsk-ro-proton. El launcher no borra el prefix anterior.',
+    body: 'Wine 7.16 Staging/TkG es el fallback para ese caso. SakuraRO, por ejemplo, lo necesita. Pulsa Editar en el servidor y elige el runner. Los demás servidores siguen con nndsk-ro-proton. El launcher no borra el prefix anterior.',
   },
   {
     heading: 'DirectX 7 con dgVoodoo',
@@ -168,8 +167,8 @@ const tips = [
 const technicalDiagrams = [
   {
     label: 'Procesos',
-    tree: `ro-launcher
-├── ro-inputd        evdev → uinput
+    tree: `ro-launcher          ventana GPUI y backend, envía teclas y clics por uinput
+├── ro-inputd        lee el teclado con evdev
 └── ro-sessiond      subreaper
     ├── wineserver
     ├── patcher / OpenSetup
@@ -181,8 +180,10 @@ const technicalDiagrams = [
     label: 'Datos',
     tree: `~/.local/share/ro-launcher/
 ├── servers.json
+├── settings.json
+├── installations.json
 ├── runtime/
-│   ├── nndsk-ro-proton-0.1.0-dev.2
+│   ├── nndsk-ro-proton-0.1.0-dev.3
 │   ├── wine-7.16-staging-tkg-amd64
 │   ├── umu-launcher-1.4.4
 │   └── dxvk-2.6.2
@@ -203,9 +204,8 @@ const pillClass =
   'inline-flex px-2 py-0.5 text-xs rounded-sm bg-transparent text-muted border border-border font-mono';
 
 const stackChips = [
-  'Tauri v2',
   'Rust',
-  'React',
+  'GPUI',
   'nndsk-ro-proton',
   'Wine',
   'DXVK',
@@ -221,7 +221,7 @@ const inlineLinkClass = 'text-foreground underline underline-offset-2 hover:text
 
 const galleryImage = project.data.gallery?.[0];
 const screenshotAlt =
-  'RO-Launcher en Linux con el servidor SakuraRO, runner nndsk-ro-proton, AutoPot y Spammer';
+  'Ventana de RO-Launcher 0.6.0 con el servidor HoneyRO listo para jugar, AutoPot y Spammer';
 const ogImageAlt = 'RO-Launcher, launcher de Ragnarok Online para Linux';
 ---
 
@@ -313,22 +313,29 @@ const ogImageAlt = 'RO-Launcher, launcher de Ragnarok Online para Linux';
                 >{RO_LAUNCHER_RELEASE.checksumFileName}</a
               >.
             </li>
-            <li>Agrega el servidor con el botón + y elige el <code class={codeClass}>.exe</code> del cliente.</li>
             <li>
-              Pulsa Preparar entorno. El launcher descarga nndsk-ro-proton, verifica su SHA-256 y
+              Agrega el servidor con el botón + y elige el <code class={codeClass}>.exe</code> del
+              cliente. Si todavía no instalas el juego, elige Tengo un instalador.
+            </li>
+            <li>
+              Pulsa Preparar. El launcher descarga nndsk-ro-proton, verifica su SHA-256 y
               crea el WINEPREFIX del servidor.
             </li>
             <li>
-              Instala dgVoodoo desde Herramientas. Viene desinstalado y trae una configuración lista,
-              así que déjala como está.
+              Abre el menú dgVoodoo del servidor y elige Instalar. Trae una configuración lista, así que
+              déjala como está. Si el cliente tiene anti-cheat, el launcher te pide confirmar.
             </li>
             <li>
-              Abre OpenSetup desde Herramientas. Elige DirectX 7, la resolución y el dispositivo
+              Pulsa Configurar gráficos para abrir el Setup del cliente. Elige DirectX 7, la resolución y el dispositivo
               gráfico.
             </li>
-            <li>Si el servidor tiene patcher, ábrelo desde Herramientas y deja que actualice.</li>
+            <li>Si el servidor tiene patcher, pulsa Abrir patcher y deja que actualice.</li>
             <li>Pulsa Jugar.</li>
           </ol>
+          <p class="text-muted leading-relaxed mt-4">
+            Cuando sale una versión nueva, el launcher la muestra en Ajustes. Desde ahí la descarga,
+            verifica la firma y la instala.
+          </p>
         </section>
       </div>
 
@@ -358,13 +365,13 @@ const ogImageAlt = 'RO-Launcher, launcher de Ragnarok Online para Linux';
         <section id="problemas" aria-labelledby="problemas-heading">
           <h2 id="problemas-heading" class={h2Class}>Si algo falla</h2>
           <p class="text-muted leading-relaxed mb-4">
-            Si Preparar entorno falla, casi siempre falta algo en el sistema. Abre el diagnóstico.
-            Separa los problemas en Sistema, Runtime, Gráficos, Funciones opcionales y
-            Compatibilidad, y sugiere cómo resolver cada uno.
+            Si Preparar falla, casi siempre falta algo en el sistema. La tarjeta del servidor muestra
+            cada problema, dice si te impide jugar y sugiere cómo resolverlo. Cuando lo resuelvas,
+            pulsa Volver a comprobar.
           </p>
           <p class="text-muted leading-relaxed">
-            Rearmar entorno reconstruye el WINEPREFIX del servidor y conserva el anterior hasta que
-            termina.
+            Rearmar entorno está en el menú … del servidor. Reconstruye el WINEPREFIX y conserva el
+            anterior hasta que termina.
           </p>
         </section>
 
@@ -383,8 +390,9 @@ const ogImageAlt = 'RO-Launcher, launcher de Ragnarok Online para Linux';
         <section id="tecnico" aria-labelledby="tecnico-heading">
           <h2 id="tecnico-heading" class={h2Class}>Cómo funciona por dentro</h2>
           <p class="text-muted leading-relaxed mb-6">
-            La UI usa Tauri v2 y React. El host es un workspace de Rust con dos sidecars, ro-sessiond
-            y ro-inputd.
+            Todo el launcher es Rust. La ventana usa GPUI, sin WebView. El backend está en otro crate y
+            corre en el mismo proceso, sobre Tokio. ro-sessiond maneja la sesión de Wine y ro-inputd lee
+            el teclado, cada uno en su propio proceso.
           </p>
 
           <div class="mb-6" aria-label="Pipeline gráfico">
@@ -458,7 +466,7 @@ const ogImageAlt = 'RO-Launcher, launcher de Ragnarok Online para Linux';
               src={project.data.thumbnail}
               alt={screenshotAlt}
               width={1200}
-              height={750}
+              height={806}
               widths={[800, 1200]}
               sizes="(max-width: 768px) 100vw, 768px"
               quality={80}
@@ -467,7 +475,7 @@ const ogImageAlt = 'RO-Launcher, launcher de Ragnarok Online para Linux';
               class="w-full h-auto rounded-md border border-border"
             />
             <figcaption class="text-sm text-muted mt-2">
-              RO-Launcher con el entorno listo para jugar.
+              RO-Launcher 0.6.0 con el entorno listo para jugar y servidores de ejemplo.
             </figcaption>
           </figure>
         </section>

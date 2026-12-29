@@ -1,72 +1,42 @@
-export type RunnerId = 'nndsk-ro-proton-0.1.0-dev.2' | 'wine-7.16-staging-tkg-amd64';
+export type RunnerId = 'nndsk-ro-proton-0.1.0-dev.3' | 'wine-7.16-staging-tkg-amd64';
 
-export type ServerId = 'honeyro' | 'sakuraro' | 'unknown';
-
-export type PotKey =
-  | 'F1'
-  | 'F2'
-  | 'F3'
-  | 'F4'
-  | 'F5'
-  | 'F6'
-  | 'F7'
-  | 'F8'
-  | 'F9'
-  | '1'
-  | '2'
-  | '3'
-  | '4'
-  | '5'
-  | '6'
-  | '7'
-  | '8'
-  | '9'
-  | '0';
+export type ServerId = 'honeyro' | 'sakuraro' | 'custom';
 
 export interface DemoRunner {
   id: RunnerId;
   name: string;
-  kind: 'proton' | 'wine';
+  downloadMb: number;
 }
 
-export interface GepardInfo {
-  present: boolean;
-  validated: boolean;
-  productVersion?: '3.0';
-  fileVersion?: '26.8.26.1' | '26.9.3.1';
-  profileLabel?: string;
-  recommendedRunnerId?: RunnerId;
-  banner: string;
-  mismatchRemediation?: string;
-}
-
-export interface ToolInfoMock {
-  found: boolean;
-  label: string;
+export interface EnvironmentNotice {
+  title: string;
+  message: string;
+  advice: string;
 }
 
 export interface DemoServer {
   id: ServerId;
   name: string;
   runnerId: RunnerId;
-  gepard: GepardInfo;
-  tools: {
-    openSetup: ToolInfoMock;
-    patcher: ToolInfoMock;
-    dgvoodoo: { configured: boolean; detail: string };
-  };
-  diagnostics: {
-    architecture: 'PE32';
-    graphicsApis: string[];
-    warnings: string[];
-  };
+  /** Runner the launcher recommends for this Gepard build, or null when it has no record of it. */
+  recommendation: { runnerId: RunnerId; message: string; advice: string } | null;
+  setup: string;
+  patcher: string | null;
+  client: string;
+  clientNotices: string[];
 }
 
-export type PrefixState = 'pending' | 'preparing' | 'ready';
+export type Standing = 'unprepared' | 'ready' | 'playing';
 
 export type ToolView = 'combat' | 'buffs';
 
-export type LogChannel = 'game' | 'tools';
+export type ToolId = 'autopot' | 'spammer' | 'autobuff';
+
+export type DemoPage = 'main' | 'server';
+
+export type DemoMenuId = 'server' | 'dgvoodoo';
+
+export type DisclosureId = 'environment' | 'client' | 'autopot' | 'spammer' | 'presets' | 'logs';
 
 export interface PrepareStep {
   step: string;
@@ -74,59 +44,76 @@ export interface PrepareStep {
   durationMs: number;
 }
 
-export interface AutobuffRuleState {
-  id: string;
+export interface Preparation {
+  serverId: ServerId;
+  runnerId: RunnerId;
+  /** False when another server already downloaded this runner. */
+  download: boolean;
+  stepIndex: number;
+}
+
+export interface BuffPreset {
+  statusId: number;
   label: string;
   key: string;
+}
+
+export interface AutobuffRule extends BuffPreset {
   enabled: boolean;
 }
 
 export interface DemoState {
   selectedServerId: ServerId;
-  selectedRunnerId: RunnerId;
-  runnerOverride: Partial<Record<ServerId, RunnerId>>;
-  prefixByKey: Record<string, PrefixState>;
-  progress: { step: string; percent: number; durationMs: number } | null;
-  prepareStepIndex: number;
-  gameLogs: string[];
-  toolLogs: string[];
-  logChannel: LogChannel;
+  page: DemoPage;
+  draftRunnerId: RunnerId;
+  runnerByServer: Partial<Record<ServerId, RunnerId>>;
+  /** Environments already built. Each server has one per runner. */
+  readyPrefixes: string[];
+  preparation: Preparation | null;
+  playingServerId: ServerId | null;
+  dgvoodooServers: ServerId[];
+  openMenu: DemoMenuId | null;
+  open: DisclosureId[];
+  logs: string[];
   toolView: ToolView;
-  spammerKeys: string[];
-  playNotice: string | null;
-  autopotEnabled: boolean;
-  autopotProactive: boolean;
-  autopotHpKey: PotKey;
-  autopotSpKey: PotKey;
-  autopotHpPercent: number;
-  autopotSpPercent: number;
-  autopotDelayMs: number;
-  spammerEnabled: boolean;
-  spammerDelayMs: number;
-  autobuffEnabled: boolean;
-  autobuffRules: AutobuffRuleState[];
+  activeTools: ToolId[];
+  autopot: {
+    proactive: boolean;
+    hpKey: string;
+    spKey: string;
+    hpPercent: number;
+    spPercent: number;
+    delayMs: number;
+  };
+  spammer: {
+    keys: string[];
+    delayMs: number;
+    shift: boolean;
+    gear: boolean;
+  };
+  autobuffRules: AutobuffRule[];
 }
 
 export type DemoAction =
   | { type: 'selectServer'; serverId: ServerId }
-  | { type: 'setRunner'; runnerId: RunnerId }
-  | { type: 'prepareStart' }
+  | { type: 'editServer' }
+  | { type: 'setDraftRunner'; runnerId: RunnerId }
+  | { type: 'closeServerForm'; save: boolean }
+  | { type: 'prepare'; instant: boolean }
+  | { type: 'rebuild'; instant: boolean }
   | { type: 'prepareTick' }
-  | { type: 'prepareDone' }
-  | { type: 'prepareInstant' }
   | { type: 'play' }
-  | { type: 'setToolView'; view: ToolView }
-  | { type: 'toggleSpammerKey'; key: string }
+  | { type: 'stop' }
+  | { type: 'openProgram'; name: string }
+  | { type: 'toggleDgvoodoo' }
+  | { type: 'setMenu'; menu: DemoMenuId | null }
+  | { type: 'toggleDisclosure'; id: DisclosureId }
   | { type: 'clearLogs' }
-  | { type: 'setLogChannel'; channel: LogChannel }
-  | { type: 'toggleAutopot' }
-  | { type: 'toggleAutopotProactive' }
-  | { type: 'setAutopotField'; field: AutopotField; value: string | number }
-  | { type: 'toggleSpammer' }
-  | { type: 'setSpammerDelay'; delayMs: number }
-  | { type: 'toggleAutobuff' }
-  | { type: 'toggleAutobuffRule'; ruleId: string }
-  | { type: 'setAutobuffRuleKey'; ruleId: string; key: PotKey }
-  | { type: 'resetPrefix' };
-
-export type AutopotField = 'hpKey' | 'spKey' | 'hpPercent' | 'spPercent' | 'delayMs';
+  | { type: 'setToolView'; view: ToolView }
+  | { type: 'toggleTool'; tool: ToolId }
+  | { type: 'setAutopot'; patch: Partial<DemoState['autopot']> }
+  | { type: 'setSpammer'; patch: Partial<Omit<DemoState['spammer'], 'keys'>> }
+  | { type: 'toggleSpammerKey'; key: string }
+  | { type: 'addBuff'; preset: BuffPreset }
+  | { type: 'removeBuff'; statusId: number }
+  | { type: 'setBuff'; statusId: number; patch: Partial<Pick<AutobuffRule, 'enabled' | 'key'>> };

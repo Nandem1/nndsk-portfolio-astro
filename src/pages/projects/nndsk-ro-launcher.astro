@@ -441,21 +441,26 @@ const ogImageAlt = 'RO-Launcher, launcher de Ragnarok Online para Linux';
           {
             galleryImage && (
               <figure class="mt-8">
-                <OptimizedPicture
-                  src={galleryImage}
-                  alt="Ragnarok Online abierto en Linux con RO-Launcher encima y AutoPot activo. Muestra la interfaz anterior del launcher."
-                  width={1200}
-                  height={675}
-                  widths={[800, 1200]}
-                  sizes="(max-width: 768px) 100vw, 768px"
-                  quality={80}
-                  loading="lazy"
-                  decoding="async"
-                  class="w-full h-auto rounded-md border border-border"
-                />
+                <div class="relative">
+                  <OptimizedPicture
+                    src={galleryImage}
+                    alt="Ragnarok Online abierto en Linux con RO-Launcher encima y AutoPot activo. Muestra la interfaz anterior del launcher."
+                    width={1200}
+                    height={675}
+                    widths={[800, 1200]}
+                    sizes="(max-width: 768px) 100vw, 768px"
+                    quality={80}
+                    loading="lazy"
+                    decoding="async"
+                    class="w-full h-auto rounded-md border border-border"
+                  />
+                  <span class="absolute top-3 left-3 px-2 py-0.5 text-xs rounded-sm bg-background text-foreground border border-border font-mono">
+                    Desactualizada
+                  </span>
+                </div>
                 <figcaption class="text-sm text-muted mt-2">
-                  Ragnarok Online abierto con RO-Launcher encima y AutoPot activo. La captura muestra
-                  la interfaz anterior del launcher.
+                  Ragnarok Online abierto con RO-Launcher encima y AutoPot activo. La captura es de
+                  una versión anterior a la 0.6.0.
                 </figcaption>
               </figure>
             )

@@ -23,7 +23,7 @@ export function DemoToolTabs({ state, dispatch }: Props) {
             type="button"
             role="tab"
             aria-selected={active}
-            aria-controls={`ro-demo-panel-${view}`}
+            aria-controls="ro-demo-tool-panel"
             id={`ro-demo-tab-${view}`}
             className={`${tabBtn} ${active ? tabActive : tabInactive}`}
             onClick={() => dispatch({ type: 'setToolView', view })}

@@ -1,19 +1,10 @@
 import type { Dispatch } from 'react';
-import { DemoToggle } from '../chrome/DemoToggle';
-import {
-  panelHeader,
-  panelIdle,
-  panelShell,
-  panelSuccess,
-  panelTitle,
-  selectKeycap,
-  textDetail,
-  textInk,
-  toolPanelBody,
-} from '../chrome/classes';
-import { hasEnabledAutobuffRule, toolsReady } from '../demo.logic';
-import { POT_KEYS } from '../mockData';
-import type { DemoAction, DemoState, PotKey } from '../types';
+import { btnAction, btnGhost, caption, card, selectFace } from '../chrome/classes';
+import { IconChevron, IconClose, IconPlus } from '../chrome/DemoIcons';
+import { KeySelect, ToolHeader } from '../chrome/DemoParts';
+import { hasWhatItNeeds } from '../demo.logic';
+import { ALL_KEYS, BUFF_PRESETS } from '../mockData';
+import type { DemoAction, DemoState } from '../types';
 
 interface Props {
   state: DemoState;
@@ -21,85 +12,96 @@ interface Props {
 }
 
 export function DemoAutobuff({ state, dispatch }: Props) {
-  const ready = toolsReady(state);
-  const tone = !ready ? panelIdle : state.autobuffEnabled ? panelSuccess : '';
-  const canToggle = ready && hasEnabledAutobuffRule(state);
-
-  const statusLine2 = !ready ? 'Prepara el entorno' : 'Demo — sin cliente real';
+  const rules = state.autobuffRules;
+  const presetsOpen = state.open.includes('presets') || rules.length === 0;
 
   return (
-    <section
-      className={`${panelShell} h-full min-h-[16rem] w-full ${tone}`}
-      id="ro-demo-panel-buffs"
-      role="tabpanel"
-      aria-labelledby="ro-demo-tab-buffs"
-    >
-      <div className={panelHeader}>
-        <p id="ro-demo-autobuff-title" className={panelTitle}>
-          AutoBuff
-        </p>
-      </div>
-      <div className={`${toolPanelBody} flex-1 overflow-y-auto`}>
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className={`truncate text-[13px] font-semibold leading-5 ${textInk}`}>
-              Sin buffs aplicados
-            </p>
-            <p className={textDetail}>{statusLine2}</p>
-          </div>
-          <DemoToggle
-            checked={state.autobuffEnabled && ready}
-            disabled={!canToggle}
-            labelledBy="ro-demo-autobuff-title"
-            onChange={() => dispatch({ type: 'toggleAutobuff' })}
-          />
-        </div>
+    <section className={card} aria-label="AutoBuff">
+      <ToolHeader
+        tool="autobuff"
+        name="AutoBuff"
+        status={
+          hasWhatItNeeds(state, 'autobuff') ? '0 estados detectados' : 'Activa al menos un buff'
+        }
+        state={state}
+        dispatch={dispatch}
+      />
 
-        <ul className="space-y-1.5">
-          {state.autobuffRules.map(rule => (
-            <li key={rule.id} className="flex items-center justify-between gap-3 py-1.5">
+      {rules.length > 0 && (
+        <div>
+          <button
+            type="button"
+            className={btnAction}
+            aria-expanded={presetsOpen}
+            onClick={() => dispatch({ type: 'toggleDisclosure', id: 'presets' })}
+          >
+            {presetsOpen ? <IconChevron up /> : <IconPlus />}
+            {presetsOpen ? 'Ocultar catálogo' : 'Agregar buff'}
+          </button>
+        </div>
+      )}
+
+      {presetsOpen &&
+        BUFF_PRESETS.map(({ group, presets }) => (
+          <div key={group} className="flex flex-wrap items-center gap-1">
+            <span className={`w-[72px] ${caption}`}>{group}</span>
+            {presets.map(preset => (
+              <button
+                key={preset.statusId}
+                type="button"
+                className={btnAction}
+                disabled={rules.some(rule => rule.statusId === preset.statusId)}
+                onClick={() => dispatch({ type: 'addBuff', preset })}
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+        ))}
+
+      {rules.length > 0 && (
+        <ul className="flex flex-col gap-2" aria-label="Buffs">
+          {rules.map(rule => (
+            <li key={rule.statusId} className="flex items-center gap-2">
               <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
                 <input
                   type="checkbox"
+                  className="shrink-0"
                   checked={rule.enabled}
-                  disabled={!ready}
-                  onChange={() => dispatch({ type: 'toggleAutobuffRule', ruleId: rule.id })}
-                  className="h-4 w-4 shrink-0"
+                  onChange={event =>
+                    dispatch({
+                      type: 'setBuff',
+                      statusId: rule.statusId,
+                      patch: { enabled: event.target.checked },
+                    })
+                  }
                 />
-                <span className={`truncate text-[12.5px] font-medium ${textInk}`}>
-                  {rule.label}
-                </span>
+                <span className="truncate">{rule.label}</span>
               </label>
-              <label className="sr-only" htmlFor={`ro-demo-autobuff-key-${rule.id}`}>
-                Tecla para {rule.label}
-              </label>
-              <select
-                id={`ro-demo-autobuff-key-${rule.id}`}
-                className={selectKeycap}
-                disabled={!ready}
+              <span className={`shrink-0 ${caption}`}>Estado {rule.statusId}</span>
+              <KeySelect
+                label={`Tecla de ${rule.label}`}
                 value={rule.key}
-                onChange={e =>
-                  dispatch({
-                    type: 'setAutobuffRuleKey',
-                    ruleId: rule.id,
-                    key: e.target.value as PotKey,
-                  })
+                keys={ALL_KEYS}
+                className={`${selectFace} w-[76px] shrink-0`}
+                onChange={key =>
+                  dispatch({ type: 'setBuff', statusId: rule.statusId, patch: { key } })
                 }
+              />
+              <button
+                type="button"
+                className={btnGhost}
+                aria-label={`Quitar ${rule.label}`}
+                onClick={() => dispatch({ type: 'removeBuff', statusId: rule.statusId })}
               >
-                {POT_KEYS.map(key => (
-                  <option key={key} value={key}>
-                    {key}
-                  </option>
-                ))}
-              </select>
+                <IconClose />
+              </button>
             </li>
           ))}
         </ul>
+      )}
 
-        <p className={`${textDetail} leading-snug`}>
-          Activa cada buff y asigna la tecla donde lo tienes configurado en el juego.
-        </p>
-      </div>
+      <p className={caption}>Activa cada buff y elige la tecla donde lo tienes en el juego.</p>
     </section>
   );
 }

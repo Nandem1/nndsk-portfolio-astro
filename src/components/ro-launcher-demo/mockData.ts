@@ -1,42 +1,34 @@
-import type { DemoRunner, DemoServer, PotKey } from './types';
+import type { BuffPreset, DemoRunner, DemoServer } from './types';
 
-export const POT_KEYS: PotKey[] = [
-  'F1',
-  'F2',
-  'F3',
-  'F4',
-  'F5',
-  'F6',
-  'F7',
-  'F8',
-  'F9',
-  '1',
-  '2',
-  '3',
-  '4',
-  '5',
-  '6',
-  '7',
-  '8',
-  '9',
-  '0',
+export const DEMO_VERSION = '0.6.0';
+
+/** The on-screen keyboard, row by row. Potions use the first two rows only. */
+export const KEY_ROWS = [
+  ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9'],
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
+  ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+  ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+  ['Z', 'X', 'C', 'V', 'B', 'N', 'M'],
 ];
 
-export const DEMO_VITALS = { hpCur: 1840, hpMax: 2000, spCur: 420, spMax: 600 };
+export const ALL_KEYS = KEY_ROWS.flat();
+export const POT_KEYS = KEY_ROWS.slice(0, 2).flat();
 
-const ANTICHEAT_WARNING =
+export const DEMO_VITALS = { hp: 1840, maxHp: 2000, sp: 420, maxSp: 600 };
+
+const ANTICHEAT_NOTICE =
   'Se detectó anti-cheat. Confirma con el servidor si Wine, DXVK y la versión de dgVoodoo están permitidos.';
 
 export const DEMO_RUNNERS: DemoRunner[] = [
   {
-    id: 'nndsk-ro-proton-0.1.0-dev.2',
-    name: 'nndsk-ro-proton 0.1.0-dev.2',
-    kind: 'proton',
+    id: 'nndsk-ro-proton-0.1.0-dev.3',
+    name: 'nndsk-ro-proton 0.1.0-dev.3',
+    downloadMb: 381,
   },
   {
     id: 'wine-7.16-staging-tkg-amd64',
     name: 'Wine 7.16 Staging/TkG amd64 · old-WoW64',
-    kind: 'wine',
+    downloadMb: 54,
   },
 ];
 
@@ -44,85 +36,66 @@ export const DEMO_SERVERS: DemoServer[] = [
   {
     id: 'honeyro',
     name: 'HoneyRO',
-    runnerId: 'nndsk-ro-proton-0.1.0-dev.2',
-    gepard: {
-      present: true,
-      validated: true,
-      productVersion: '3.0',
-      fileVersion: '26.8.26.1',
-      profileLabel: 'nndsk-ro-proton 0.1.0-dev.2 + DXVK 3.0.1',
-      recommendedRunnerId: 'nndsk-ro-proton-0.1.0-dev.2',
-      banner:
-        'Gepard Shield 3.0 (FileVersion 26.8.26.1) reconocido: perfil validado nndsk-ro-proton 0.1.0-dev.2 + DXVK 3.0.1.',
-      mismatchRemediation:
-        'Selecciona el nndsk-ro-proton 0.1.0-dev.2 administrado o un Proton moderno',
-    },
-    tools: {
-      openSetup: { found: true, label: 'Setup.exe' },
-      patcher: { found: true, label: 'HoneyRO Patcher.exe' },
-      dgvoodoo: { configured: true, detail: 'conf OK' },
-    },
-    diagnostics: {
-      architecture: 'PE32',
-      graphicsApis: ['Direct3D'],
-      warnings: [
-        'Gepard Shield 3.0 (FileVersion 26.8.26.1) reconocido: perfil validado nndsk-ro-proton 0.1.0-dev.2 + DXVK 3.0.1.',
-        ANTICHEAT_WARNING,
-      ],
-    },
+    runnerId: 'nndsk-ro-proton-0.1.0-dev.3',
+    recommendation: null,
+    setup: 'Setup.exe',
+    patcher: 'HoneyRO Patcher.exe',
+    client: 'x86 · DirectDraw / DirectX 1-7',
+    clientNotices: [ANTICHEAT_NOTICE],
   },
   {
     id: 'sakuraro',
     name: 'SakuraRO',
     runnerId: 'wine-7.16-staging-tkg-amd64',
-    gepard: {
-      present: true,
-      validated: true,
-      productVersion: '3.0',
-      fileVersion: '26.9.3.1',
-      profileLabel: 'Wine 7.16 Staging/TkG amd64 · old-WoW64 + DXVK 2.6.2',
-      recommendedRunnerId: 'wine-7.16-staging-tkg-amd64',
-      banner:
-        'Gepard Shield 3.0 (FileVersion 26.9.3.1) reconocido: perfil validado Wine 7.16 Staging/TkG amd64 · old-WoW64 + DXVK 2.6.2.',
-      mismatchRemediation:
-        'Selecciona Wine 7.16 Staging/TkG amd64 · old-WoW64; DXVK 2.6.2 conservará Vulkan moderno',
+    recommendation: {
+      runnerId: 'wine-7.16-staging-tkg-amd64',
+      message: 'Gepard 3.0 build 26.9.3.1 recomienda Wine 7.16 old-WoW64 con DXVK 2.6.2.',
+      advice: 'Selecciona Wine 7.16 portable old-WoW64; DXVK 2.6.2 conservará Vulkan moderno',
     },
-    tools: {
-      openSetup: { found: true, label: 'Setup.exe' },
-      patcher: { found: true, label: 'SakuraRO Patcher.exe' },
-      dgvoodoo: { configured: false, detail: '—' },
-    },
-    diagnostics: {
-      architecture: 'PE32',
-      graphicsApis: ['Direct3D'],
-      warnings: [
-        'Gepard Shield 3.0 (FileVersion 26.9.3.1) reconocido: perfil validado Wine 7.16 Staging/TkG amd64 · old-WoW64 + DXVK 2.6.2.',
-        ANTICHEAT_WARNING,
-      ],
-    },
+    setup: 'Setup.exe',
+    patcher: 'SakuraRO Patcher.exe',
+    client: 'x86 · DirectDraw / DirectX 1-7',
+    clientNotices: [ANTICHEAT_NOTICE],
   },
   {
-    id: 'unknown',
-    name: 'Servidor (Gepard no validado)',
-    runnerId: 'nndsk-ro-proton-0.1.0-dev.2',
-    gepard: {
-      present: true,
-      validated: false,
-      banner: 'Build de Gepard no validada; conserva un prefix separado al probar runners.',
-    },
-    tools: {
-      openSetup: { found: true, label: 'Setup.exe' },
-      patcher: { found: false, label: '—' },
-      dgvoodoo: { configured: false, detail: '—' },
-    },
-    diagnostics: {
-      architecture: 'PE32',
-      graphicsApis: ['Direct3D'],
-      warnings: [
-        'Build de Gepard no validada; conserva un prefix separado al probar runners.',
-        ANTICHEAT_WARNING,
-      ],
-    },
+    id: 'custom',
+    name: 'Mi servidor',
+    runnerId: 'nndsk-ro-proton-0.1.0-dev.3',
+    recommendation: null,
+    setup: 'Setup.exe',
+    patcher: null,
+    client: 'x86 · Direct3D 9',
+    clientNotices: [
+      ANTICHEAT_NOTICE,
+      'Build de Gepard no validada; conserva un prefix separado al probar runners.',
+    ],
+  },
+];
+
+export const BUFF_PRESETS: { group: string; presets: BuffPreset[] }[] = [
+  {
+    group: 'Pociones',
+    presets: [
+      { label: 'Concentration Potion', statusId: 37, key: 'F1' },
+      { label: 'Awakening Potion', statusId: 38, key: 'F2' },
+      { label: 'Berserk Potion', statusId: 39, key: 'F3' },
+    ],
+  },
+  {
+    group: 'Resistencia',
+    presets: [
+      { label: 'Fireproof Potion', statusId: 910, key: 'F4' },
+      { label: 'Waterproof Potion', statusId: 908, key: 'F5' },
+      { label: 'Windproof Potion', statusId: 911, key: 'F6' },
+      { label: 'Earthproof Potion', statusId: 909, key: 'F7' },
+    ],
+  },
+  {
+    group: 'Cajas',
+    presets: [
+      { label: 'Box of Gloom', statusId: 3, key: 'F8' },
+      { label: 'Sunlight Box', statusId: 184, key: 'F9' },
+    ],
   },
 ];
 

@@ -2,7 +2,7 @@
   "title": "nndsk-ro-launcher",
   "description": "Launcher de Ragnarok Online para Linux. Prepara Wine, DXVK y dgVoodoo para cada servidor privado. Usa nndsk-ro-proton por defecto y Wine 7.16 si Gepard da error. AutoPot lee la memoria del cliente sin ptrace_scope=0.",
   "tags": ["Gaming", "Desktop", "Linux"],
-  "stack": ["Tauri v2", "Rust", "React", "nndsk-ro-proton", "Wine", "DXVK", "dgVoodoo", "UMU"],
+  "stack": ["Rust", "GPUI", "nndsk-ro-proton", "Wine", "DXVK", "dgVoodoo", "UMU"],
   "highlights": [
     "Cada servidor tiene su WINEPREFIX, con DXVK hacia Vulkan y dgVoodoo si el cliente usa DirectDraw.",
     "nndsk-ro-proton es el runner por defecto. Wine 7.16 queda como fallback por servidor.",

@@ -24,7 +24,7 @@ Tengo buena capacidad de adaptación. Actualmente estoy enfocado en migrar mi st
 
 ## Proyectos que me definen
 
-**[nndsk-ro-launcher](https://github.com/Nandem1/nndsk-ro-launcher)** — Launcher para Ragnarok Online en Linux. Gestiona Wine y arma un prefix configurado, soporta dgVoodoo integrado, e incluye tools de competitivo como Autopot y Spammer. Tauri.
+**[nndsk-ro-launcher](https://github.com/Nandem1/nndsk-ro-launcher)** — Launcher para Ragnarok Online en Linux. Gestiona Wine y arma un prefix configurado, soporta dgVoodoo integrado, e incluye tools de competitivo como Autopot y Spammer. Rust y GPUI.
 
 **[nndsk-gisan-astro](https://nndsk-gisan-astro.vercel.app)** — Sitio para artista de lettering y caligrafía. Astro, diseño minimalista, deployed en Vercel.
 

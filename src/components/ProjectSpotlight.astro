@@ -13,7 +13,7 @@ const { project } = Astro.props;
 
 const caseStudyHref = project.data.caseStudyPath ?? '/projects/nndsk-ro-launcher/';
 const thumbnailAlt =
-  'RO-Launcher en Linux con el servidor SakuraRO, runner nndsk-ro-proton, AutoPot y Spammer';
+  'Ventana de RO-Launcher 0.6.0 con el servidor HoneyRO listo para jugar, AutoPot y Spammer';
 
 const spotlightHighlights = (project.data.highlights ?? []).slice(0, 3);
 const spotlightStack = (project.data.stack ?? []).slice(0, 4);
@@ -32,7 +32,7 @@ const spotlightStack = (project.data.stack ?? []).slice(0, 4);
               src={project.data.thumbnail}
               alt={thumbnailAlt}
               width={800}
-              height={500}
+              height={538}
               widths={[400, 800]}
               sizes="(max-width: 768px) 100vw, 400px"
               quality={80}

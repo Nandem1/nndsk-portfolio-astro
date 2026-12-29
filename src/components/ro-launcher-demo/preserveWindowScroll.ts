@@ -65,7 +65,7 @@ export function usePreservedWindowScrollDispatch(
           y: window.scrollY,
         };
       }
-      if (action.type === 'prepareDone' || action.type === 'resetPrefix') {
+      if (action.type === 'prepareTick' || action.type === 'rebuild') {
         clearLockAfterRestoreRef.current = true;
       }
       dispatch(action);

@@ -2,5 +2,5 @@
   "year": "2025",
   "title": "Mi jefe me llamó por teléfono",
   "description": "Mi jefe sabía que yo era dev, y un día le surgió una necesidad: guardar las facturas que llegaban al local, con registro fotográfico. Se me ocurrió hacer un servidor, una base de datos y un bot de WhatsApp. Lo siguiente ya fue proponer lo siguiente, y así llegamos al ERP de hoy.",
-  "order": 2
+  "order": 3
 }

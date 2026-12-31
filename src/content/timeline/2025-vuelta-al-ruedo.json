@@ -1,6 +1,6 @@
 {
   "year": "2025",
-  "title": "Vuelta al ruedo",
-  "description": "Presenté el proyecto del ERP para Mercado House y fue aprobado. Pasé el año como desarrollador. Next.js, Go, Wails. A finales de 2025 me nombraron encargado de sistemas del local donde trabajo. El supermercado tiene tres locales en total.",
+  "title": "Mi jefe me llamó por teléfono",
+  "description": "Mi jefe sabía que yo era dev, y un día le surgió una necesidad: guardar las facturas que llegaban al local, con registro fotográfico. Se me ocurrió hacer un servidor, una base de datos y un bot de WhatsApp. Lo siguiente ya fue proponer lo siguiente, y así llegamos al ERP de hoy.",
   "order": 2
 }

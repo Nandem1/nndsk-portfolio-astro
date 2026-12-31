@@ -4,7 +4,7 @@ export type LegalName = 'Vicente Ignacio Aguirre Caroca';
 export type ProfessionalName = 'Vicente Aguirre';
 export type BrandName = 'Nande';
 export type SiteHandle = 'nndsk';
-export type JobTitle = 'Fullstack Developer';
+export type JobTitle = 'Desarrollador fullstack';
 export type SiteEmail = 'nande@nndsk.dev';
 export type MailtoHref = `mailto:${SiteEmail}`;
 export type HttpsUrl = `https://${string}`;
@@ -72,7 +72,7 @@ export const IDENTITY = {
     handle: 'nndsk',
     aliases: ['Nandem1'],
   },
-  jobTitle: 'Fullstack Developer',
+  jobTitle: 'Desarrollador fullstack',
   image: 'https://avatars.githubusercontent.com/u/103139553?v=4',
   skills: ['TypeScript', 'Go', 'Rust'],
   channels: [

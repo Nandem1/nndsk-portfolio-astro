@@ -1,6 +1,6 @@
 {
   "title": "Mercado House",
-  "description": "ERP interno de un supermercado. Facturas, cheques, nóminas, cartelería, bot de WhatsApp para ingreso de facturas. Next.js, Go/Gin, PostgreSQL, Wails.",
+  "description": "El ERP del supermercado donde trabajo. Partió por una llamada de mi jefe, que necesitaba guardar las facturas con foto, y hoy también maneja cheques, nóminas y cartelería.",
   "tags": ["ERP", "Web", "Desktop"],
   "stack": ["Next.js", "Go", "PostgreSQL", "Wails"],
   "highlights": [

@@ -1,6 +1,6 @@
 {
   "title": "nndsk-hyprtask",
-  "description": "Tablero de tareas. Kanban, notas con emotes 7TV, Pomodoro, registro de sueño y timer de trabajo. Atajos globales. UI con Radix.",
+  "description": "Un tablero de tareas con emotes de 7TV en las notas. Me gusta solo por eso, puedo escribir como a mí me gusta.",
   "tags": ["Productividad", "Web", "ADHD"],
   "stack": ["Next.js", "React", "Zustand", "TanStack Query", "Radix UI", "dnd-kit"],
   "highlights": [

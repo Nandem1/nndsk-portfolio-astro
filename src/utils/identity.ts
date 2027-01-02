@@ -214,13 +214,13 @@ export function socialSurface(): readonly SocialSurfaceItem[] {
 }
 
 export function alternateNames(): readonly [
-  ProfessionalName,
+  LegalName,
   BrandName,
   ...typeof IDENTITY.names.aliases,
   SiteHandle,
 ] {
   return [
-    IDENTITY.names.professional,
+    IDENTITY.names.legal,
     IDENTITY.names.brand,
     ...IDENTITY.names.aliases,
     IDENTITY.names.handle,

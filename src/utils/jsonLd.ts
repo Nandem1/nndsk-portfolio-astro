@@ -8,7 +8,7 @@ import {
   type HttpsUrl,
   type IdentityOrigin,
   type JobTitle,
-  type LegalName,
+  type ProfessionalName,
   type MailtoHref,
 } from '@/utils/identity';
 
@@ -24,7 +24,7 @@ export type PersonJsonLd = {
   '@context': 'https://schema.org';
   '@type': 'Person';
   '@id': string;
-  name: LegalName;
+  name: ProfessionalName;
   alternateName: ReturnType<typeof alternateNames>;
   jobTitle: JobTitle;
   url: IdentityOrigin;
@@ -48,7 +48,7 @@ export function personJsonLd(): PersonJsonLd {
     '@context': 'https://schema.org',
     '@type': 'Person',
     '@id': personId(),
-    name: IDENTITY.names.legal,
+    name: IDENTITY.names.professional,
     alternateName: alternateNames(),
     jobTitle: IDENTITY.jobTitle,
     url: SITE_METADATA.url,

@@ -1,6 +1,6 @@
 {
   "year": "2026",
   "title": "Sigo ingresando facturas",
-  "description": "Hago el ERP de Mercado House y de hecho sigo ingresando facturas, calculando precios y haciendo carteles. También trabajo en EcoRetirosRM y estoy haciendo un launcher para jugar Ragnarok en Linux.",
+  "description": "En Mercado House hago las dos cosas. Como soporte ingreso la mercadería con las facturas que llegan, calculo y actualizo los precios, gestiono las mermas y doy soporte a los POS, las impresoras y los notebooks. Como dev veo la infraestructura, optimizo costos y voy haciendo features según lo que necesita el negocio. El último hito fue migrar los servidores de Node a Go.",
   "order": 4
 }

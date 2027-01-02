@@ -32,7 +32,7 @@ const description =
   'Guía para jugar Ragnarok Online en Linux con RO-Launcher, un AppImage gratis. Usa nndsk-ro-proton o Wine 7.16 con DXVK y dgVoodoo, y AutoPot sin ptrace_scope=0.';
 
 const datePublished = '2026-09-17';
-const dateModified = '2026-12-29';
+const dateModified = '2027-01-02';
 const updatedLabel = new Intl.DateTimeFormat('es-CL', {
   month: 'long',
   year: 'numeric',
@@ -70,7 +70,7 @@ const faqs = [
   {
     question: '¿Sirve para servidores privados?',
     answer:
-      'Sí. Cada servidor tiene su runner, WINEPREFIX, DXVK y dgVoodoo. No lo he probado en servidores oficiales.',
+      'Sí, para eso lo hice. Cada servidor tiene su runner y su WINEPREFIX. En servidores oficiales no lo he probado.',
   },
   {
     question: '¿Por qué Gepard cierra el cliente en Wine?',
@@ -144,23 +144,23 @@ const caseStudyJsonLd = {
 const requirements = [
   'Linux x86_64 con sesión gráfica.',
   'Driver Vulkan para tu GPU.',
-  'Python 3.10 o superior.',
-  'Para Wine 7.16, librerías de 32 bits (multilib).',
+  'Para nndsk-ro-proton, Python 3.10 o superior.',
+  'Para Wine 7.16, librerías de 32 bits (multilib), cabextract, unzip y curl o wget. Si el launcher no encuentra winetricks, también te lo pide.',
   'Permisos de input para AutoPot, AutoBuff y el Spammer. Jugar no los necesita.',
 ];
 
 const tips = [
   {
-    heading: 'Usa nndsk-ro-proton',
-    body: 'nndsk-ro-proton es mi fork de Proton-CachyOS 11. Trae cuatro parches de Wine, en crypt32, ncrypt y ntdll, que implementan funciones que Gepard necesita. No modifica el cliente ni Gepard. Es el runner por defecto y lo probé en HoneyRO, Klaipeda RO y otros servidores. No hace falta probar otro.',
+    heading: 'Parte con nndsk-ro-proton',
+    body: 'Es mi fork de Proton-CachyOS 11 y viene por defecto. Trae cuatro parches de Wine, en crypt32, ncrypt y ntdll, que implementan funciones que Gepard necesita. No modifica el cliente ni Gepard.',
   },
   {
     heading: 'Si Gepard da error, cambia a Wine 7.16',
-    body: 'Wine 7.16 Staging/TkG es el fallback para ese caso. SakuraRO, por ejemplo, lo necesita. Pulsa Editar en el servidor y elige el runner. Los demás servidores siguen con nndsk-ro-proton. El launcher no borra el prefix anterior.',
+    body: 'Los dueños de los servidores actualizan su seguridad y a veces el runner se queda atrás. Por eso el launcher trae dos alternativas. Pulsa Editar en el servidor y elige Wine 7.16. Los demás servidores quedan igual y no se borra el prefix anterior. Si instalaste el juego con Tengo un instalador, el runner queda fijo y para usar otro tienes que instalarlo de nuevo.',
   },
   {
-    heading: 'DirectX 7 con dgVoodoo',
-    body: 'Es la combinación con mejor rendimiento. También puedes jugar sin dgVoodoo o con DirectX 9, y el launcher prepara las dos rutas.',
+    heading: 'Usa DirectX 7 con dgVoodoo',
+    body: 'En mi experiencia he tenido mejores resultados en Linux con DirectX 7 y dgVoodoo, y es lo que te recomiendo. También puedes jugar con DirectX 9 o sin dgVoodoo.',
   },
 ];
 
@@ -256,8 +256,8 @@ const ogImageAlt = 'RO-Launcher, launcher de Ragnarok Online para Linux';
           <time datetime={dateModified}>{updatedLabel}</time>
         </p>
         <p class="text-muted leading-relaxed mb-6">
-          RO-Launcher prepara Wine, DXVK y dgVoodoo para cada servidor privado de Ragnarok Online. No
-          hace falta instalar Wine en el sistema.
+          Hice RO-Launcher para jugar Ragnarok Online en Linux. Agregas el cliente de tu servidor y el
+          launcher prepara Wine, DXVK y dgVoodoo. No necesitas instalar Wine por tu cuenta.
         </p>
 
         <div class="mb-8">
@@ -286,7 +286,7 @@ const ogImageAlt = 'RO-Launcher, launcher de Ragnarok Online para Linux';
             }
           </ul>
           <p class="text-muted leading-relaxed">
-            El launcher descarga el resto. Si falta algo del sistema, el diagnóstico dice qué es y
+            El launcher descarga los runners. Si falta algo del sistema, el diagnóstico dice qué es y
             cómo instalarlo. Lo probé en CachyOS y Omarchy.
           </p>
         </section>
@@ -350,6 +350,15 @@ const ogImageAlt = 'RO-Launcher, launcher de Ragnarok Online para Linux';
       </div>
 
       <div class="max-w-3xl">
+        <section id="por-que" aria-labelledby="por-que-heading">
+          <h2 id="por-que-heading" class={h2Class}>Por qué hice este launcher</h2>
+          <p class="text-muted leading-relaxed">
+            En mi experiencia, los launchers conocidos eran casi un flip coin para Ragnarok. Como todo
+            era manual, el prefix se armaba raro, costaba que encontrara la gráfica y al cambiar DXVK se
+            bugueaba. Eran como 20 pasos para que ojalá funcionara. La idea del mío es instalar y jugar.
+          </p>
+        </section>
+
         <section id="consejos" aria-labelledby="consejos-heading">
           <h2 id="consejos-heading" class={h2Class}>Consejos</h2>
           {
@@ -369,9 +378,17 @@ const ogImageAlt = 'RO-Launcher, launcher de Ragnarok Online para Linux';
             cada problema, dice si te impide jugar y sugiere cómo resolverlo. Cuando lo resuelvas,
             pulsa Volver a comprobar.
           </p>
+          <p class="text-muted leading-relaxed mb-4">
+            En el menú … del servidor está Rearmar entorno o Reparar entorno, según el caso. Cierra el
+            juego antes, porque con el juego abierto no aparece.
+          </p>
+          <p class="text-muted leading-relaxed mb-4">
+            Si AutoPot, AutoBuff o el Spammer necesitan un permiso, el launcher te avisa antes de jugar
+            y te da el comando para copiar.
+          </p>
           <p class="text-muted leading-relaxed">
-            Rearmar entorno está en el menú … del servidor. Reconstruye el WINEPREFIX y conserva el
-            anterior hasta que termina.
+            En Ajustes, Almacenamiento muestra cuánto espacio usa cada entorno. Solo lo muestra, no
+            borra nada.
           </p>
         </section>
 

@@ -111,7 +111,7 @@ export default defineConfig({
       priority: 0.7,
       serialize(item) {
         if (item.url.includes('/projects/nndsk-ro-launcher')) {
-          return { ...item, priority: 0.8, lastmod: '2026-12-29' };
+          return { ...item, priority: 0.8, lastmod: '2027-01-02' };
         }
         return item;
       },
